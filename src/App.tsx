@@ -56,6 +56,7 @@ const AdminActivations = lazy(() => import('./pages/admin/Activations'));
 const AdminLiveRoom = lazy(() => import('./pages/admin/LiveRoom'));
 const AdminSiteSettings = lazy(() => import('./pages/admin/SiteSettings'));
 const AdminMarketplace = lazy(() => import('./pages/admin/Marketplace'));
+const AdminCommissions = lazy(() => import('./pages/admin/Commissions'));
 const Marketplace = lazy(() => import('./pages/Marketplace'));
 
 // Layouts - not lazy loaded for better UX
@@ -113,6 +114,7 @@ function App() {
                     <Route path="live-room" element={<AdminLiveRoom />} />
                     <Route path="site-settings" element={<AdminSiteSettings />} />
                     <Route path="marketplace" element={<AdminMarketplace />} />
+                    <Route path="commissions" element={<AdminCommissions />} />
                 </Route>
 
                 {/* Protected routes - available to all authenticated users */}
