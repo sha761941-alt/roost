@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 
-type Feature = 'live_room' | 'activations' | 'roadmap' | 'showcase';
+type Feature = 'live_room' | 'activations' | 'roadmap' | 'showcase' | 'trading_signals' | 'marketplace' | 'vip_communities' | 'market_news' | 'wallet';
 
 export default function FeatureRoute({ feature, children }: { feature: Feature; children: ReactNode }) {
     const { isPremium } = useAuth();
