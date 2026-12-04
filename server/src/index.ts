@@ -15,6 +15,7 @@ import { activationApiRouter } from './routes/activation-api.js';
 import { uploadRouter } from './routes/upload.js';
 import { liveRoomRouter } from './routes/live-room.js';
 import { siteSettingsRouter } from './routes/site-settings.js';
+import { commissionApiRouter } from './routes/commission-api.js';
 import { initRedis, closeRedis, isRedisAvailable, isRedisConfigured } from './lib/redis.js';
 import {
   apiRateLimiter,
@@ -140,6 +141,7 @@ app.use('/api/backup', backupRouter);
 app.use('/api/activations', adminLimiter, activationApiRouter);
 app.use('/api/upload', uploadRouter);
 app.use('/api/site-settings', siteSettingsRouter);
+app.use('/api/commissions', adminLimiter, commissionApiRouter);
 
 app.use('/api/live-room', liveRoomRouter);
 
