@@ -68,7 +68,12 @@ export async function recordCommissionTransaction(input: {
     throw new Error('externalReference, source and sellerId are required');
   }
   const quote = await calculateCommission(input);
-  const { data, error } = await supabaseAdmin.from('commission_transactions').upsert({
+  const { data: existing, error: existingError } = await supabaseAdmin.from('commission_transactions')
+    .select('*').eq('external_reference', input.externalReference).maybeSingle();
+  if (existingError) throw new Error(`Commission idempotency lookup failed: ${existingError.message}`);
+  if (existing) return existing;
+
+  const { data, error } = await supabaseAdmin.from('commission_transactions').insert({
     external_reference: input.externalReference,
     source: input.source,
     seller_id: input.sellerId,
@@ -84,7 +89,7 @@ export async function recordCommissionTransaction(input: {
     status: 'pending',
     metadata: input.metadata ?? {},
     updated_at: new Date().toISOString(),
-  }, { onConflict: 'external_reference', ignoreDuplicates: true }).select('*').single();
+  }).select('*').single();
   if (error) throw new Error(`Commission ledger write failed: ${error.message}`);
   return data;
 }
