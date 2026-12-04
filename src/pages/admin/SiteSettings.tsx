@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import {
     Save,
@@ -34,6 +34,10 @@ const COLOR_PRESETS = [
 export default function AdminSiteSettings() {
     const { settings, updateSettings, uploadBrandingAsset } = useSiteSettings();
     const [form, setForm] = useState(settings);
+
+    useEffect(() => {
+        setForm(settings);
+    }, [settings]);
     const [isSaving, setIsSaving] = useState(false);
     const [isUploading, setIsUploading] = useState<string | null>(null);
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
