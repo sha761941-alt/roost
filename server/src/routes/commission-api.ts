@@ -60,12 +60,24 @@ commissionApiRouter.post('/rules', async (req: Request, res: Response) => {
       created_by: (req as Request & { adminUserId?: string }).adminUserId,
       updated_at: new Date().toISOString(),
     };
-    const query = id
-      ? supabaseAdmin.from('commission_rules').update(payload).eq('id', id)
-      : supabaseAdmin.from('commission_rules').upsert(payload, { onConflict: 'scope_type,scope_id' });
-    const { data, error } = await query.select('*').single();
-    if (error) throw error;
-    res.json({ rule: data });
+    let saved;
+    if (id) {
+      const { data, error } = await supabaseAdmin.from('commission_rules').update(payload).eq('id', id).select('*').single();
+      if (error) throw error;
+      saved = data;
+    } else {
+      let existingQuery = supabaseAdmin.from('commission_rules').select('id').eq('scope_type', scopeType);
+      existingQuery = scopeType === 'global' ? existingQuery.is('scope_id', null) : existingQuery.eq('scope_id', scopeId.trim());
+      const { data: existing, error: lookupError } = await existingQuery.maybeSingle();
+      if (lookupError) throw lookupError;
+      const query = existing
+        ? supabaseAdmin.from('commission_rules').update(payload).eq('id', existing.id)
+        : supabaseAdmin.from('commission_rules').insert(payload);
+      const { data, error } = await query.select('*').single();
+      if (error) throw error;
+      saved = data;
+    }
+    res.json({ rule: saved });
   } catch (error) {
     console.error('Commission rule save failed:', error);
     res.status(500).json({ error: 'Failed to save commission rule' });
