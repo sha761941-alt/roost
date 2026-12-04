@@ -9,6 +9,7 @@ type Product = {
   id: string; seller_id: string; title: string; description: string; product_type: string;
   price: number; currency: string; preview_url: string | null; status: string; admin_note: string | null; created_at: string;
 };
+type Earning = { id: string; source: string; gross_amount: number; commission_amount: number; seller_net_amount: number; currency: string; status: string; created_at: string };
 const TYPES = [{ value: 'indicator', label: 'Trading Indicator' }, { value: 'mt5_ea', label: 'MT5 Expert Advisor' }, { value: 'course', label: 'Course' }, { value: 'tool', label: 'Trading Tool' }, { value: 'other', label: 'Other' }];
 
 export default function Marketplace() {
@@ -16,6 +17,7 @@ export default function Marketplace() {
   const { isFeatureEnabled, isLoading: settingsLoading } = useSiteSettings();
   const [products, setProducts] = useState<Product[]>([]);
   const [mine, setMine] = useState<Product[]>([]);
+  const [earnings, setEarnings] = useState<Earning[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState('');
@@ -27,13 +29,15 @@ export default function Marketplace() {
     if (!user) return;
     setLoading(true);
     const table = (supabase as any).from('marketplace_products');
-    const [publicResult, mineResult] = await Promise.all([
+    const [publicResult, mineResult, earningsResult] = await Promise.all([
       table.select('*').eq('status', 'approved').order('created_at', { ascending: false }),
       table.select('*').eq('seller_id', user.id).order('created_at', { ascending: false }),
+      (supabase as any).from('commission_transactions').select('id,source,gross_amount,commission_amount,seller_net_amount,currency,status,created_at').eq('seller_id', user.id).order('created_at', { ascending: false }).limit(100),
     ]);
     if (publicResult.error) setError('Marketplace database is not ready. Apply the migration from supabase/migrations first.');
     else setProducts(publicResult.data || []);
     if (!mineResult.error) setMine(mineResult.data || []);
+    if (!earningsResult.error) setEarnings(earningsResult.data || []);
     setLoading(false);
   }, [user]);
 
@@ -85,6 +89,7 @@ export default function Marketplace() {
     </form>}
     <div className="relative"><Search className="absolute left-3 top-3 w-4 h-4 text-surface-400" /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products…" className="w-full rounded-xl border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 py-2.5 pl-10 pr-3" /></div>
     <section><h2 className="text-xl font-semibold mb-3">Approved products</h2>{loading ? <p className="p-8 text-center text-surface-500">Loading listings…</p> : filtered.length === 0 ? <div className="rounded-xl border border-dashed border-surface-300 p-10 text-center text-surface-500">No approved products yet. Creators can submit the first listing.</div> : <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{filtered.map(p => <article key={p.id} className="rounded-xl border border-surface-200 dark:border-surface-700 bg-white dark:bg-surface-900 p-5 flex flex-col"><div className="text-xs uppercase tracking-wide text-amber-500">{TYPES.find(t => t.value === p.product_type)?.label || p.product_type}</div><h3 className="text-lg font-semibold mt-2">{p.title}</h3><p className="text-sm text-surface-500 mt-2 whitespace-pre-wrap flex-1">{p.description}</p><div className="mt-4 flex items-center justify-between"><strong>{p.currency} {Number(p.price).toFixed(2)}</strong>{p.preview_url && <a href={p.preview_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-primary-500">Preview <ExternalLink className="w-3 h-3" /></a>}</div></article>)}</div>}</section>
+    <section><h2 className="text-xl font-semibold mb-3">Seller earnings & commission</h2>{earnings.length === 0 ? <p className="text-sm text-surface-500">No confirmed sales have been recorded for your seller account yet.</p> : <div className="overflow-x-auto rounded-xl border border-surface-200 dark:border-surface-700"><table className="w-full text-sm text-left"><thead><tr className="border-b text-surface-500"><th className="p-3">Date</th><th className="p-3">Sale</th><th className="p-3">Gross</th><th className="p-3">Platform fee</th><th className="p-3">Your net</th><th className="p-3">Status</th></tr></thead><tbody>{earnings.map(row=><tr key={row.id} className="border-b last:border-0"><td className="p-3 whitespace-nowrap">{new Date(row.created_at).toLocaleDateString()}</td><td className="p-3">{row.source}</td><td className="p-3">{row.currency} {Number(row.gross_amount).toFixed(2)}</td><td className="p-3">{row.currency} {Number(row.commission_amount).toFixed(2)}</td><td className="p-3 font-semibold">{row.currency} {Number(row.seller_net_amount).toFixed(2)}</td><td className="p-3 capitalize">{row.status}</td></tr>)}</tbody></table></div>}</section>
     <section><h2 className="text-xl font-semibold mb-3">Your submissions</h2>{mine.length === 0 ? <p className="text-sm text-surface-500">You have not submitted any products.</p> : <div className="space-y-2">{mine.map(p => <div key={p.id} className="flex items-center justify-between gap-3 rounded-lg border border-surface-200 dark:border-surface-700 p-3"><div><p className="font-medium">{p.title}</p><p className="text-xs text-surface-500">{p.currency} {Number(p.price).toFixed(2)}</p>{p.admin_note && <p className="text-xs text-red-500 mt-1">{p.admin_note}</p>}</div><span className="inline-flex items-center gap-1 text-sm capitalize">{statusIcon(p.status)}{p.status}</span></div>)}</div>}</section>
     <p className="text-xs text-surface-400">Listings are informational only in this release. Checkout, escrow, automatic file delivery and creator payouts are not enabled yet.</p>
   </div>;
