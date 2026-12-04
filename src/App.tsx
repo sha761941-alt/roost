@@ -55,6 +55,9 @@ const AdminBackups = lazy(() => import('./pages/admin/Backups'));
 const AdminActivations = lazy(() => import('./pages/admin/Activations'));
 const AdminLiveRoom = lazy(() => import('./pages/admin/LiveRoom'));
 const AdminSiteSettings = lazy(() => import('./pages/admin/SiteSettings'));
+const AdminMarketplace = lazy(() => import('./pages/admin/Marketplace'));
+const AdminCommissions = lazy(() => import('./pages/admin/Commissions'));
+const Marketplace = lazy(() => import('./pages/Marketplace'));
 
 // Layouts - not lazy loaded for better UX
 import MainLayout from './layouts/MainLayout';
@@ -110,6 +113,8 @@ function App() {
                     <Route path="activations" element={<AdminActivations />} />
                     <Route path="live-room" element={<AdminLiveRoom />} />
                     <Route path="site-settings" element={<AdminSiteSettings />} />
+                    <Route path="marketplace" element={<AdminMarketplace />} />
+                    <Route path="commissions" element={<AdminCommissions />} />
                 </Route>
 
                 {/* Protected routes - available to all authenticated users */}
@@ -117,6 +122,7 @@ function App() {
                     <Route element={<MainLayout />}>
                         <Route path="/" element={<Home />} />
                         <Route path="/explore" element={<Explore />} />
+                        <Route path="/marketplace" element={<FeatureRoute feature="marketplace"><Marketplace /></FeatureRoute>} />
                         <Route path="/classrooms" element={<Classrooms />} />
                         <Route path="/classrooms/:slug" element={<ClassroomDetail />} />
                         <Route path="/classrooms/:slug/settings" element={<ClassroomSettings />} />

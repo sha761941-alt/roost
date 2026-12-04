@@ -131,18 +131,29 @@ siteSettingsRouter.put('/', requireSuperadmin, async (req: Request, res: Respons
   try {
     const settings = req.body as Record<string, string>;
 
-    const allowedKeys = [
+    const baseAllowedKeys = [
       'site_name', 'site_tagline', 'site_description',
       'primary_color', 'logo_url', 'logo_dark_url', 'favicon_url',
       'support_email', 'support_url',
-      'feature_live_room', 'feature_activations', 'feature_roadmap', 'feature_showcase',
     ];
+    const featureKeys = [
+      'feature_live_room', 'feature_activations', 'feature_roadmap', 'feature_showcase',
+      'feature_trading_signals', 'feature_marketplace', 'feature_vip_communities',
+      'feature_market_news', 'feature_wallet',
+    ];
+    const allowedKeys = new Set([...baseAllowedKeys, ...featureKeys]);
+    const invalidFeature = Object.entries(settings).find(([key, value]) =>
+      featureKeys.includes(key) && !['disabled', 'all', 'premium_only'].includes(value)
+    );
+    if (invalidFeature) {
+      return res.status(400).json({ error: `Invalid access level for ${invalidFeature[0]}` });
+    }
 
     const updates = Object.entries(settings)
-      .filter(([key]) => allowedKeys.includes(key))
+      .filter(([key]) => allowedKeys.has(key))
       .map(([key, value]) => ({
         key,
-        value: value || '',
+        value: String(value ?? ''),
         updated_at: new Date().toISOString(),
       }));
 

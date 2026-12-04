@@ -1,8 +1,8 @@
-import { Home, Users, BookOpen, Calendar, Trophy, HelpCircle, MessageSquare, Rocket, Key, Lightbulb, Compass, Radio, type LucideIcon } from 'lucide-react';
+import { Home, Users, BookOpen, Calendar, Trophy, HelpCircle, MessageSquare, Rocket, Key, Lightbulb, Compass, Radio, Store, type LucideIcon } from 'lucide-react';
 import { APP_CONFIG } from '@/config/app';
 import type { FeatureAccess } from '@/contexts/SiteSettingsContext';
 
-type FeatureKey = 'live_room' | 'activations' | 'roadmap' | 'showcase';
+type FeatureKey = 'live_room' | 'activations' | 'roadmap' | 'showcase' | 'trading_signals' | 'marketplace' | 'vip_communities' | 'market_news' | 'wallet';
 interface NavItem {
     name: string;
     href: string;
@@ -14,6 +14,7 @@ interface NavItem {
 const items: NavItem[] = [
     { name: 'Home', href: '/', icon: Home },
     { name: 'Explore', href: '/explore', icon: Compass },
+    { name: 'Marketplace', href: '/marketplace', icon: Store, featureKey: 'marketplace' },
     { name: 'Classrooms', href: '/classrooms', icon: BookOpen },
     { name: 'Showcase', href: '/showcase', icon: Rocket, featureKey: 'showcase' },
     { name: 'Calendar', href: '/calendar', icon: Calendar, premiumOnly: true },

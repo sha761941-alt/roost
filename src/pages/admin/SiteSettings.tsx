@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import {
     Save,
@@ -16,7 +16,7 @@ import {
     Lightbulb,
     Rocket,
 } from 'lucide-react';
-import type { FeatureAccess } from '@/contexts/SiteSettingsContext';
+import { FEATURE_MODULES, type FeatureAccess, type FeatureModule } from '@/contexts/SiteSettingsContext';
 
 const COLOR_PRESETS = [
     { name: 'Sky Blue', value: '#0ea5e9' },
@@ -34,6 +34,10 @@ const COLOR_PRESETS = [
 export default function AdminSiteSettings() {
     const { settings, updateSettings, uploadBrandingAsset } = useSiteSettings();
     const [form, setForm] = useState(settings);
+
+    useEffect(() => {
+        setForm(settings);
+    }, [settings]);
     const [isSaving, setIsSaving] = useState(false);
     const [isUploading, setIsUploading] = useState<string | null>(null);
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -57,6 +61,7 @@ export default function AdminSiteSettings() {
                 feature_activations: form.feature_activations,
                 feature_roadmap: form.feature_roadmap,
                 feature_showcase: form.feature_showcase,
+                ...Object.fromEntries(FEATURE_MODULES.map(feature => [`feature_${feature.id}`, form[`feature_${feature.id}`] || 'disabled'])),
             });
             setMessage({ type: 'success', text: 'Settings saved successfully!' });
         } catch (err) {
@@ -370,38 +375,28 @@ export default function AdminSiteSettings() {
 
             {/* Feature Modules */}
             <div className="card p-6">
-                <div className="flex items-center gap-2 mb-4">
+                <div className="flex items-center gap-2 mb-2">
                     <Puzzle className="w-5 h-5 text-primary-500" />
                     <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-100">Feature Modules</h2>
                 </div>
                 <p className="text-sm text-surface-500 dark:text-surface-400 mb-4">
-                    Enable or disable features and control who can access them.
+                    Control each module globally. New trading modules stay disabled until you activate them.
                 </p>
-
                 <div className="space-y-3">
-                    {([
-                        { key: 'feature_live_room' as const, name: 'Live Room', description: 'Live streaming sessions with chat', icon: Radio },
-                        { key: 'feature_activations' as const, name: 'Activations', description: 'Product activation and license management', icon: Key },
-                        { key: 'feature_roadmap' as const, name: 'Roadmap & Issues', description: 'Feature requests and bug reports from users', icon: Lightbulb },
-                        { key: 'feature_showcase' as const, name: 'Showcase', description: 'Member project gallery with reviews and voting', icon: Rocket },
-                    ]).map(feature => {
-                        const Icon = feature.icon;
-                        const value = (form[feature.key] || 'all') as FeatureAccess;
+                    {FEATURE_MODULES.map(feature => {
+                        const key = `feature_${feature.id}` as const;
+                        const value = (form[key] || (['live_room', 'activations'].includes(feature.id) ? 'premium_only' : ['roadmap', 'showcase'].includes(feature.id) ? 'all' : 'disabled')) as FeatureAccess;
                         return (
-                            <div key={feature.key} className="flex items-center justify-between p-3 bg-surface-50 dark:bg-surface-800/50 rounded-lg">
-                                <div className="flex items-center gap-3">
-                                    <div className="p-2 bg-white dark:bg-surface-700 rounded-lg">
-                                        <Icon className="w-4 h-4 text-surface-600 dark:text-surface-300" />
-                                    </div>
-                                    <div>
-                                        <p className="text-sm font-medium text-surface-900 dark:text-surface-100">{feature.name}</p>
-                                        <p className="text-xs text-surface-500 dark:text-surface-400">{feature.description}</p>
-                                    </div>
+                            <div key={feature.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 bg-surface-50 dark:bg-surface-800/50 rounded-lg">
+                                <div>
+                                    <p className="text-sm font-medium text-surface-900 dark:text-surface-100">{feature.name}</p>
+                                    <p className="text-xs text-surface-500 dark:text-surface-400">{feature.description}</p>
                                 </div>
                                 <select
                                     value={value}
-                                    onChange={e => setForm(prev => ({ ...prev, [feature.key]: e.target.value as FeatureAccess }))}
+                                    onChange={e => setForm(prev => ({ ...prev, [key]: e.target.value as FeatureAccess }))}
                                     className="px-3 py-1.5 bg-white dark:bg-surface-800 border border-surface-200 dark:border-surface-700 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                                    aria-label={`${feature.name} access`}
                                 >
                                     <option value="all">Everyone</option>
                                     <option value="premium_only">Premium Only</option>

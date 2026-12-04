@@ -1,112 +1,86 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { Crown, CheckCircle } from 'lucide-react';
+import { Crown, CheckCircle, TrendingUp, ShieldCheck, ChartCandlestick } from 'lucide-react';
 import { APP_CONFIG } from '@/config/app';
 
 const premiumBenefits = [
     { text: 'Everything in Free, plus:', bold: true },
-    { text: 'Direct messaging with members', bold: false },
-    { text: 'Access to premium groups', bold: false },
-    { text: 'Priority support', bold: false },
-    { text: 'Exclusive content and events', bold: false },
+    { text: 'Premium market education and analysis', bold: false },
+    { text: 'Access to private trader communities', bold: false },
+    { text: 'Priority support and exclusive content', bold: false },
+    { text: 'Trading tools and member events', bold: false },
 ];
 
 export default function AuthLayout() {
     const location = useLocation();
     const isMainAuth = ['/login', '/signup'].includes(location.pathname);
 
-    // For forgot-password, reset-password, etc. - keep simple centered layout
     if (!isMainAuth) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-100 dark:from-surface-950 dark:via-surface-900 dark:to-surface-950">
+            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-surface-950 via-surface-900 to-surface-950">
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary-200/30 dark:bg-primary-900/20 rounded-full blur-3xl" />
-                    <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-primary-300/20 dark:bg-primary-800/20 rounded-full blur-3xl" />
+                    <div className="absolute -top-40 -right-40 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl" />
+                    <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl" />
                 </div>
-                <div className="relative z-10 w-full py-8 px-4">
-                    <Outlet />
-                </div>
+                <div className="relative z-10 w-full py-8 px-4"><Outlet /></div>
             </div>
         );
     }
 
-    // Split-screen layout for Login & Signup
     return (
-        <div className="min-h-screen flex flex-col lg:flex-row">
-            {/* Left Panel - Branding & Premium */}
-            <div className="hidden lg:flex lg:w-[48%] xl:w-[45%] bg-gradient-to-br from-amber-50 via-orange-50/60 to-amber-50/80 dark:from-surface-900 dark:via-surface-850 dark:to-surface-800 p-8 xl:p-12 flex-col justify-center relative overflow-hidden">
-                {/* Decorative background */}
+        <div className="min-h-screen flex flex-col lg:flex-row bg-[#080d18]">
+            <div className="hidden lg:flex lg:w-[48%] xl:w-[45%] bg-[#080d18] p-8 xl:p-12 flex-col justify-center relative overflow-hidden border-r border-white/5">
                 <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <div className="absolute -top-24 -right-24 w-72 h-72 bg-amber-200/30 dark:bg-amber-900/10 rounded-full blur-3xl" />
-                    <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-orange-200/30 dark:bg-orange-900/10 rounded-full blur-3xl" />
+                    <div className="absolute -top-24 -right-24 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl" />
+                    <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl" />
+                    <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px)', backgroundSize: '42px 42px' }} />
                 </div>
-
                 <div className="relative z-10 max-w-md mx-auto w-full">
-                    {/* Logo & Brand */}
-                    <div className="flex flex-col items-center gap-2 mb-10">
-                        <img src="/logo-square-sm.png" alt={APP_CONFIG.name} className="w-12 h-12 rounded-xl shadow-lg" />
-                        <div className="text-center">
-                            <h2 className="text-lg font-bold text-surface-900 dark:text-surface-100 leading-tight">{APP_CONFIG.name}</h2>
-                            <p className="text-xs text-surface-500 dark:text-surface-400">Community Platform</p>
+                    <div className="flex items-center gap-3 mb-14">
+                        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                            <ChartCandlestick className="w-7 h-7 text-slate-950" />
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-extrabold tracking-wide text-white">{APP_CONFIG.name}</h2>
+                            <p className="text-xs tracking-[0.22em] uppercase text-amber-400">Trading ecosystem</p>
                         </div>
                     </div>
-
-                    {/* Premium Card */}
-                    {APP_CONFIG.features.stripe ? (
-                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-200/80 dark:border-amber-800/50 rounded-2xl p-6 xl:p-8">
-                        {/* Crown Icon */}
-                        <div className="text-center mb-5">
-                            <div className="w-14 h-14 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-amber-400/30">
-                                <Crown className="w-7 h-7 text-white" />
-                            </div>
-                            <h3 className="text-2xl font-bold text-surface-900 dark:text-surface-100">Go Premium</h3>
-                            <p className="text-surface-500 dark:text-surface-400 text-sm mt-1">
-                                Unlock all features and exclusive content
-                            </p>
+                    <div className="mb-8">
+                        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 mb-5">
+                            <span className="h-2 w-2 rounded-full bg-emerald-400" /> MARKET-FOCUSED COMMUNITY
                         </div>
-
-                        {/* Benefits List */}
-                        <div className="mb-6">
-                            <ul className="space-y-3">
+                        <h1 className="text-4xl xl:text-5xl font-extrabold leading-tight text-white">Trade smarter.<br /><span className="text-amber-400">Grow together.</span></h1>
+                        <p className="mt-5 text-base leading-7 text-slate-400">{APP_CONFIG.description}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 mb-8">
+                        {[
+                            { icon: TrendingUp, title: 'Market Analysis', copy: 'Ideas and chart breakdowns' },
+                            { icon: ShieldCheck, title: 'Risk First', copy: 'Learn disciplined trading' },
+                        ].map((item) => (
+                            <div key={item.title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+                                <item.icon className="w-5 h-5 text-amber-400 mb-3" />
+                                <p className="text-sm font-semibold text-white">{item.title}</p>
+                                <p className="text-xs text-slate-400 mt-1">{item.copy}</p>
+                            </div>
+                        ))}
+                    </div>
+                    {APP_CONFIG.features.stripe && (
+                        <div className="rounded-2xl border border-amber-400/20 bg-amber-400/5 p-5">
+                            <div className="flex items-center gap-2 text-amber-300 font-bold mb-3"><Crown className="w-5 h-5" /> Premium access</div>
+                            <ul className="space-y-2">
                                 {premiumBenefits.map((benefit, index) => (
-                                    <li key={index} className="flex items-center gap-2.5 text-sm text-surface-700 dark:text-surface-300">
-                                        <CheckCircle className="w-5 h-5 text-amber-500 flex-shrink-0" />
+                                    <li key={index} className="flex items-center gap-2 text-sm text-slate-300">
+                                        <CheckCircle className="w-4 h-4 text-amber-400 flex-shrink-0" />
                                         <span className={benefit.bold ? 'font-semibold' : ''}>{benefit.text}</span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
-
-                        {/* CTA Text */}
-                        <div className="w-full py-3 text-sm flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold rounded-xl">
-                            <span>Get Premium Membership</span>
-                        </div>
-
-                        <p className="text-xs text-surface-500 dark:text-surface-400 text-center mt-3">
-                            Sign up to get started. Upgrade to premium anytime.
-                        </p>
-
-                        {/* Note */}
-                        <div className="mt-4 p-3 bg-white/60 dark:bg-surface-800/50 rounded-lg">
-                            <p className="text-xs text-surface-600 dark:text-surface-400 text-center">
-                                Not sure yet? Start with a free account and upgrade anytime!
-                            </p>
-                        </div>
-                    </div>
-                    ) : (
-                        <div className="rounded-2xl border border-amber-200/80 dark:border-amber-800/50 p-6 xl:p-8 text-center">
-                            <h3 className="text-2xl font-bold text-surface-900 dark:text-surface-100">Learn, build, and grow together</h3>
-                            <p className="mt-4 text-surface-600 dark:text-surface-300">{APP_CONFIG.description}</p>
-                            <p className="mt-4 text-sm text-surface-500 dark:text-surface-400">Share your work, exchange ideas, and connect with the community.</p>
-                        </div>
                     )}
+                    <p className="mt-8 text-xs text-slate-500">Trading involves risk. Educational content and community ideas are not guaranteed financial returns.</p>
                 </div>
             </div>
-
-            {/* Right Panel - Form */}
-            <div className="flex-1 flex items-center justify-center px-5 py-8 sm:px-8 bg-white dark:bg-surface-950 min-h-screen lg:min-h-0 overflow-y-auto">
-                <div className="w-full max-w-[420px] lg:max-w-md">
-                    <Outlet />
-                </div>
+            <div className="flex-1 flex items-center justify-center px-5 py-8 sm:px-8 bg-[#0b1220] min-h-screen lg:min-h-0 overflow-y-auto">
+                <div className="w-full max-w-[420px] lg:max-w-md"><Outlet /></div>
             </div>
         </div>
     );
