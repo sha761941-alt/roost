@@ -13,6 +13,7 @@ import {
     Key,
     Radio,
     Settings,
+    Store,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
@@ -36,6 +37,7 @@ const navItems: NavItem[] = [
     { path: '/admin/showcases', label: 'Showcases', icon: Rocket, moderatorAccess: true },
     { path: '/admin/live-room', label: 'Live Room', icon: Radio },
     { path: '/admin/backups', label: 'Backups', icon: Database },
+    { path: '/admin/marketplace', label: 'Marketplace Review', icon: Store },
     { path: '/admin/site-settings', label: 'Site Settings', icon: Settings },
 ];
 
