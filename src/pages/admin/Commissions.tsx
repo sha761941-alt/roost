@@ -5,7 +5,7 @@ import { supabase } from '@/services/supabase';
 type Rule = { id: string; scope_type: 'global'|'category'|'seller'|'product'; scope_id: string|null; commission_percent: number; fixed_fee: number; currency: 'USD'|'PKR'; is_active: boolean; description: string };
 type Transaction = { id: string; external_reference: string; source: string; seller_id: string|null; gross_amount: number; commission_percent: number; commission_amount: number; seller_net_amount: number; currency: string; status: string; created_at: string };
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-const emptyForm = { scopeType: 'global', scopeId: '', commissionPercent: '10', fixedFee: '0', currency: 'USD', description: '' };
+const emptyForm = { scopeType: 'global', scopeId: '', commissionPercent: '10', fixedFee: '0', currency: 'USD', description: '', isActive: true };
 
 async function api(path: string, init?: RequestInit) {
   const { data: { session } } = await supabase.auth.getSession();
@@ -41,7 +41,7 @@ export default function AdminCommissions() {
       await api('/rules', { method: 'POST', body: JSON.stringify({
         id: editingId || undefined, scopeType: form.scopeType, scopeId: form.scopeId || null,
         commissionPercent: Number(form.commissionPercent), fixedFee: Number(form.fixedFee),
-        currency: form.currency, description: form.description, isActive: true,
+        currency: form.currency, description: form.description, isActive: form.isActive,
       }) });
       setForm(emptyForm); setEditingId(null); await load();
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not save rule'); }
@@ -49,7 +49,7 @@ export default function AdminCommissions() {
   };
   const edit = (rule: Rule) => {
     setEditingId(rule.id);
-    setForm({ scopeType: rule.scope_type, scopeId: rule.scope_id || '', commissionPercent: String(rule.commission_percent), fixedFee: String(rule.fixed_fee), currency: rule.currency, description: rule.description || '' });
+    setForm({ scopeType: rule.scope_type, scopeId: rule.scope_id || '', commissionPercent: String(rule.commission_percent), fixedFee: String(rule.fixed_fee), currency: rule.currency, description: rule.description || '', isActive: rule.is_active });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const remove = async (id: string) => {
@@ -58,14 +58,14 @@ export default function AdminCommissions() {
     catch (e) { setError(e instanceof Error ? e.message : 'Could not delete rule'); }
   };
   const money = (value: number, currency: string) => `${currency} ${Number(value).toFixed(2)}`;
-  const totalCommission = transactions.reduce((sum, row) => sum + Number(row.commission_amount || 0), 0);
+  const totalsByCurrency = transactions.reduce<Record<string, number>>((totals, row) => ({ ...totals, [row.currency]: (totals[row.currency] || 0) + Number(row.commission_amount || 0) }), {});
 
   return <div className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><div className="flex items-center gap-2 text-amber-500"><Percent className="w-5 h-5"/><span className="text-sm font-semibold">AHMEDxALGO REVENUE CONTROL</span></div><h1 className="text-2xl font-bold mt-2">Commission Management</h1><p className="text-sm text-surface-500 mt-1">Set platform fees across seller transactions and review the commission ledger.</p></div><button onClick={load} className="inline-flex items-center gap-2 border rounded-lg px-3 py-2"><RefreshCw className="w-4 h-4"/>Refresh</button></div>
     {error && <div role="alert" className="rounded-lg border border-red-300 bg-red-50 text-red-700 p-3 text-sm">{error}</div>}
     <div className="grid sm:grid-cols-2 gap-4">
       <div className="card p-4"><div className="flex items-center gap-2 text-surface-500"><Wallet className="w-4 h-4"/>Ledger entries</div><p className="text-2xl font-bold mt-2">{transactions.length}</p></div>
-      <div className="card p-4"><div className="flex items-center gap-2 text-surface-500"><Coins className="w-4 h-4"/>Recorded commission</div><p className="text-2xl font-bold mt-2">{totalCommission.toFixed(2)} <span className="text-xs text-surface-500">mixed currencies</span></p></div>
+      <div className="card p-4"><div className="flex items-center gap-2 text-surface-500"><Coins className="w-4 h-4"/>Recorded commission</div><p className="text-xl font-bold mt-2">{Object.keys(totalsByCurrency).length ? Object.entries(totalsByCurrency).map(([currency, amount]) => `${currency} ${amount.toFixed(2)}`).join(' · ') : '—'}</p></div>
     </div>
     <form onSubmit={save} className="card p-5 space-y-4">
       <div className="flex items-center justify-between"><h2 className="font-semibold">{editingId ? 'Edit commission rule' : 'Add commission rule'}</h2>{editingId && <button type="button" onClick={() => {setEditingId(null);setForm(emptyForm);}} className="text-sm text-primary-500">Cancel edit</button>}</div>
@@ -76,6 +76,7 @@ export default function AdminCommissions() {
         <label className="text-sm">Fixed fee<input required type="number" min="0" step="0.01" value={form.fixedFee} onChange={e=>setForm({...form,fixedFee:e.target.value})} className="mt-1 w-full rounded-lg border bg-transparent p-2"/></label>
         <label className="text-sm">Fee currency<select value={form.currency} onChange={e=>setForm({...form,currency:e.target.value})} className="mt-1 w-full rounded-lg border bg-transparent p-2"><option>USD</option><option>PKR</option></select></label>
         <label className="text-sm sm:col-span-2">Admin note<input maxLength={240} value={form.description} onChange={e=>setForm({...form,description:e.target.value})} className="mt-1 w-full rounded-lg border bg-transparent p-2"/></label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.isActive} onChange={e=>setForm({...form,isActive:e.target.checked})}/> Rule active</label>
       </div>
       <p className="text-xs text-surface-500">Priority: Product → Seller → Category → Global. A 0% rule removes percentage commission for that scope. Existing ledger entries are not recalculated.</p>
       <button disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-white disabled:opacity-50"><Plus className="w-4 h-4"/>{saving ? 'Saving…' : editingId ? 'Update rule' : 'Save rule'}</button>
